@@ -90,7 +90,7 @@ static int best_opposing_order(Side incoming_side, int limit_price) {
 
 static void record_trade(const Order *incoming, Order *resting, int quantity) {
     if (trade_count >= MAX_TRADES) {
-        fprintf(stderr, "Trade history is full; trade not recorded.\\n");
+        fprintf(stderr, "Trade history is full; trade not recorded.\n");
         return;
     }
 
@@ -102,12 +102,12 @@ static void record_trade(const Order *incoming, Order *resting, int quantity) {
 
     printf("TRADE: buy #%d / sell #%d | ", t->buy_id, t->sell_id);
     print_price(t->price_cents);
-    printf(" x %d\\n", quantity);
+    printf(" x %d\n", quantity);
 }
 
 static int submit_order(Side side, int price, int quantity) {
     if (order_count >= MAX_ORDERS || quantity <= 0 || price <= 0) {
-        fprintf(stderr, "Cannot add order: invalid quantity/price or order limit reached.\\n");
+        fprintf(stderr, "Cannot add order: invalid quantity/price or order limit reached.\n");
         return 0;
     }
 
@@ -122,7 +122,7 @@ static int submit_order(Side side, int price, int quantity) {
 
     printf("Accepted %s order #%d: ", side == BUY ? "BUY" : "SELL", incoming.id);
     print_price(price);
-    printf(" x %d\\n", quantity);
+    printf(" x %d\n", quantity);
 
     while (incoming.quantity > 0) {
         int match_index = best_opposing_order(side, incoming.price_cents);
@@ -143,9 +143,9 @@ static int submit_order(Side side, int price, int quantity) {
 
     if (incoming.quantity > 0) {
         orders[order_count++] = incoming;
-        printf("Resting quantity: %d\\n", incoming.quantity);
+        printf("Resting quantity: %d\n", incoming.quantity);
     } else {
-        printf("Order #%d fully filled.\\n", incoming.id);
+        printf("Order #%d fully filled.\n", incoming.id);
     }
 
     return 1;
@@ -154,15 +154,15 @@ static int submit_order(Side side, int price, int quantity) {
 static void cancel_order(int id) {
     int index = find_order(id);
     if (index == -1 || !orders[index].active) {
-        printf("Order #%d not found or already filled/cancelled.\\n", id);
+        printf("Order #%d not found or already filled/cancelled.\n", id);
         return;
     }
     orders[index].active = 0;
-    printf("Cancelled order #%d.\\n", id);
+    printf("Cancelled order #%d.\n", id);
 }
 
 static void print_book_side(Side side) {
-    printf("%s ORDERS\\n", side == BUY ? "BUY" : "SELL");
+    printf("%s ORDERS\n", side == BUY ? "BUY" : "SELL");
     int printed = 0;
 
     /* Display price levels in best-price-first order. */
@@ -191,44 +191,44 @@ static void print_book_side(Side side) {
         used[best] = 1;
         printf("  #%d  ", orders[best].id);
         print_price(orders[best].price_cents);
-        printf("  qty=%d\\n", orders[best].quantity);
+        printf("  qty=%d\n", orders[best].quantity);
         printed++;
     }
 
     if (!printed)
-        printf("  (empty)\\n");
+        printf("  (empty)\n");
 }
 
 static void print_book(void) {
-    printf("\\n========== ORDER BOOK ==========\\n");
+    printf("\n========== ORDER BOOK ==========\n");
     print_book_side(SELL);
     print_book_side(BUY);
-    printf("=================================\\n\\n");
+    printf("=================================\n\n");
 }
 
 static void print_trades(void) {
-    printf("\\nTRADE HISTORY\\n");
+    printf("\nTRADE HISTORY\n");
     if (trade_count == 0) {
-        printf("  No trades yet.\\n");
+        printf("  No trades yet.\n");
         return;
     }
     for (int i = 0; i < trade_count; i++) {
         printf("  #%d: buy #%d / sell #%d | ", i + 1,
                trades[i].buy_id, trades[i].sell_id);
         print_price(trades[i].price_cents);
-        printf(" x %d\\n", trades[i].quantity);
+        printf(" x %d\n", trades[i].quantity);
     }
 }
 
 static void help(void) {
-    printf("Commands:\\n"
-           "  BUY  price quantity   e.g. BUY 100.25 10\\n"
-           "  SELL price quantity   e.g. SELL 100.30 5\\n"
-           "  CANCEL order_id       e.g. CANCEL 2\\n"
-           "  BOOK                  display outstanding orders\\n"
-           "  TRADES                display executed trades\\n"
-           "  HELP                  show commands\\n"
-           "  QUIT                  exit\\n");
+    printf("Commands:\n"
+           "  BUY  price quantity   e.g. BUY 100.25 10\n"
+           "  SELL price quantity   e.g. SELL 100.30 5\n"
+           "  CANCEL order_id       e.g. CANCEL 2\n"
+           "  BOOK                  display outstanding orders\n"
+           "  TRADES                display executed trades\n"
+           "  HELP                  show commands\n"
+           "  QUIT                  exit\n");
 }
 
 int main(int argc, char *argv[]) {
@@ -236,7 +236,7 @@ int main(int argc, char *argv[]) {
     char line[LINE_SIZE];
 
     if (argc > 2) {
-        fprintf(stderr, "Usage: %s [commands.txt]\\n", argv[0]);
+        fprintf(stderr, "Usage: %s [commands.txt]\n", argv[0]);
         return 1;
     }
     if (argc == 2) {
@@ -247,7 +247,7 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    printf("MarketMicro — simple limit order book simulator\\n");
+    printf("MarketMicro — simple limit order book simulator\n");
     help();
 
     while (fgets(line, sizeof(line), input)) {
@@ -255,8 +255,8 @@ int main(int argc, char *argv[]) {
         int quantity, id, price;
         int fields;
 
-        line[strcspn(line, "\\r\\n")] = '\\0';
-        if (line[0] == '\\0' || line[0] == '#')
+        line[strcspn(line, "\r\n")] = '\0';
+        if (line[0] == '\0' || line[0] == '#')
             continue;
 
         fields = sscanf(line, "%15s", command);
@@ -266,7 +266,7 @@ int main(int argc, char *argv[]) {
         if (strcmp(command, "BUY") == 0 || strcmp(command, "SELL") == 0) {
             fields = sscanf(line, "%*s %31s %d", price_text, &quantity);
             if (fields != 2 || !parse_price(price_text, &price)) {
-                fprintf(stderr, "Invalid order. Use BUY/SELL price quantity.\\n");
+                fprintf(stderr, "Invalid order. Use BUY/SELL price quantity.\n");
                 continue;
             }
             submit_order(strcmp(command, "BUY") == 0 ? BUY : SELL, price, quantity);
@@ -274,7 +274,7 @@ int main(int argc, char *argv[]) {
             if (sscanf(line, "%*s %d", &id) == 1)
                 cancel_order(id);
             else
-                fprintf(stderr, "Usage: CANCEL order_id\\n");
+                fprintf(stderr, "Usage: CANCEL order_id\n");
         } else if (strcmp(command, "BOOK") == 0) {
             print_book();
         } else if (strcmp(command, "TRADES") == 0) {
@@ -284,7 +284,7 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(command, "QUIT") == 0) {
             break;
         } else {
-            fprintf(stderr, "Unknown command. Type HELP.\\n");
+            fprintf(stderr, "Unknown command. Type HELP.\n");
         }
     }
 
