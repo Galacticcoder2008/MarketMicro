@@ -1,4 +1,4 @@
-# MarketMicro — Limit Order Book Simulator
+# MarketMicro - Limit Order Book Simulator
 
 A command-line trading-market simulator written in C. It maintains a simple limit order book, matches incoming buy and sell orders, and records simulated trades.
 
