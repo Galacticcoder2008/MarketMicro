@@ -1,0 +1,9 @@
+# Add two sell orders, then cross them with a buy order
+SELL 100.25 5
+SELL 100.30 8
+BUY 100.30 6
+BOOK
+TRADES
+CANCEL 2
+BOOK
+QUIT
